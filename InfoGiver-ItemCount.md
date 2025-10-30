@@ -2,7 +2,7 @@
 
 The **ItemCount** source type counts items and resources in your colony, making it perfect for monitoring stockpile levels and resource availability.
 
-## Basic Usage
+## Example Usage
 
 ```xml
 <Autonomy.InfoGiverDef>
@@ -22,6 +22,21 @@ The **ItemCount** source type counts items and resources in your colony, making 
         <excludeForbidden>true</excludeForbidden>
     </filters>
 </Autonomy.InfoGiverDef>
+```
+
+## Metadata
+Use an unique defName, descriptive label, and clear description to identify the InfoGiver.
+```xml
+<defName>YourName.YourInfoGiver</defName> <!-- Make it unique by including your name or mod name -->
+<label>Your InfoGiver Label</label> <!-- Keep it very short, as it will be displayed in lists -->
+<description>What this InfoGiver counts and how</description>
+```
+
+## InfoGiver Data
+Specify the sourceType as `itemCount` and choose a calculation method like `sum`, `avg`, `max`, or `min`.
+```xml
+<sourceType>itemCount</sourceType>
+<calculation>sum</calculation>
 ```
 
 ## Targeting Items
@@ -46,7 +61,7 @@ Use ThingCategoryDefs for better mod compatibility:
 </targetCategories>
 ```
 
-**Why categories?** They automatically include items from mods without needing patches!
+**Prefer categories** They often are more mod compatible
 
 ## Common Categories
 
@@ -59,9 +74,10 @@ Use ThingCategoryDefs for better mod compatibility:
 | `Medicine` | All medicine types |
 | `Drugs` | All drug types |
 
-## Filters
+You can find all categories in the `Debug logging menu` in RimWorld, under `Def Names` > `ThingCategoryDef`, or in the folders of mods and base game data.
 
-### Basic Filters
+## Filters (Optional)
+Apply filters to refine what gets counted:
 ```xml
 <filters>
     <stockpileOnly>true</stockpileOnly>        <!-- Only count items in stockpiles -->
@@ -69,46 +85,25 @@ Use ThingCategoryDefs for better mod compatibility:
 </filters>
 ```
 
-### Dynamic Target Amount
+## Dynamic Target Amount (Optional)
 Scale the count based on colony size:
 ```xml
 <targetAmountSource>
-    <infoDefName>ColonySize</infoDefName>
+    <infoDefName>ColonySize</infoDefName> <!-- You can use other InfoGivers -->
     <multiplier>50</multiplier>  <!-- 50 steel per colonist -->
     <offset>100</offset>         <!-- Plus 100 base amount -->
 </targetAmountSource>
-<returnAsPercentage>true</returnAsPercentage>
+<returnAsPercentage>true</returnAsPercentage> <!-- Return count as percentage of target amount -->
 ```
 
 ## Complete Examples
 
-### Example 1: Meal Counter
+### Example 1: Steel Counter
 ```xml
 <Autonomy.InfoGiverDef>
-    <defName>ColonyMealCount</defName>
-    <label>Colony meal count</label>
-    <description>Counts all types of meals in stockpiles</description>
-    
-    <sourceType>itemCount</sourceType>
-    <calculation>sum</calculation>
-    
-    <targetCategories>
-        <li>FoodMeals</li>
-    </targetCategories>
-    
-    <filters>
-        <stockpileOnly>true</stockpileOnly>
-        <excludeForbidden>true</excludeForbidden>
-    </filters>
-</Autonomy.InfoGiverDef>
-```
-
-### Example 2: Steel Shortage Detector
-```xml
-<Autonomy.InfoGiverDef>
-    <defName>SteelShortage</defName>
-    <label>Steel shortage level</label>
-    <description>Returns percentage of steel needs met</description>
+    <defName>ColonySteelCount</defName>
+    <label>Colony steel count</label>
+    <description>Counts all steel in stockpiles</description>
     
     <sourceType>itemCount</sourceType>
     <calculation>sum</calculation>
@@ -121,11 +116,33 @@ Scale the count based on colony size:
         <stockpileOnly>true</stockpileOnly>
         <excludeForbidden>true</excludeForbidden>
     </filters>
+</Autonomy.InfoGiverDef>
+```
+
+### Example 2: Meal Shortage Detector
+```xml
+<Autonomy.InfoGiverDef>
+    <defName>MealShortage</defName>
+    <label>Meal shortage level</label>
+    <description>Returns percentage of meal needs met</description>
     
-    <!-- Dynamic scaling: 100 steel per colonist -->
+    <sourceType>itemCount</sourceType>
+    <calculation>sum</calculation>
+    
+    <targetCategories>
+        <li>FoodMeals</li>
+    </targetCategories>
+    
+    <filters>
+        <stockpileOnly>true</stockpileOnly>
+        <excludeForbidden>true</excludeForbidden>
+    </filters>
+    
+    <!-- Dynamic scaling: 10 meals per colonist -->
     <targetAmountSource>
         <infoDefName>ColonySize</infoDefName>
-        <multiplier>100</multiplier>
+        <multiplier>10</multiplier>
+        <offset>5</offset> <!-- Plus 5 base meals -->
     </targetAmountSource>
     <returnAsPercentage>true</returnAsPercentage>
 </Autonomy.InfoGiverDef>
