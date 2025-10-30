@@ -20,11 +20,6 @@
 [Condition System](https://github.com/Keno-GH/Autonomy/wiki/Condition-System)<br>
 [Personality Offsets](https://github.com/Keno-GH/Autonomy/wiki/Personality-Offsets)
 
-## 🧠 Personality System
-[Personality Overview](https://github.com/Keno-GH/Autonomy/wiki/Personality-System)<br>
-[Trait Effects](https://github.com/Keno-GH/Autonomy/wiki/Trait-Effects)<br>
-[Custom Personalities](https://github.com/Keno-GH/Autonomy/wiki/Custom-Personalities)
-
 ## 🔧 Advanced Features
 
 <details close>
@@ -41,17 +36,7 @@
 
 [Mod Integration Guide](https://github.com/Keno-GH/Autonomy/wiki/Mod-Integration)<br>
 [Category-Based Targeting](https://github.com/Keno-GH/Autonomy/wiki/Category-Targeting)<br>
-[Creating Patches](https://github.com/Keno-GH/Autonomy/wiki/Creating-Patches)<br>
-[Troubleshooting Compatibility](https://github.com/Keno-GH/Autonomy/wiki/Troubleshooting)
-</details>
-
-<details close>
-<summary>Performance & Optimization</summary>
-
-[Performance Guide](https://github.com/Keno-GH/Autonomy/wiki/Performance-Guide)<br>
-[Caching System](https://github.com/Keno-GH/Autonomy/wiki/Caching-System)<br>
-[Optimization Tips](https://github.com/Keno-GH/Autonomy/wiki/Optimization-Tips)<br>
-[Debug Tools](https://github.com/Keno-GH/Autonomy/wiki/Debug-Tools)
+[Creating Patches](https://github.com/Keno-GH/Autonomy/wiki/Creating-Patches)
 </details>
 
 ## 📚 Examples & Tutorials
@@ -73,38 +58,3 @@
 [Advanced Medical Automation](https://github.com/Keno-GH/Autonomy/wiki/Tutorial-Medical-System)<br>
 [Multi-Condition Priorities](https://github.com/Keno-GH/Autonomy/wiki/Tutorial-Multi-Condition)
 </details>
-
-## 🛠️ Developer Resources
-
-<details close>
-<summary>C# Integration</summary>
-
-[Custom InfoGivers](https://github.com/Keno-GH/Autonomy/wiki/Custom-InfoGivers)<br>
-[Custom Conditions](https://github.com/Keno-GH/Autonomy/wiki/Custom-Conditions)<br>
-[Harmony Patches](https://github.com/Keno-GH/Autonomy/wiki/Harmony-Patches)<br>
-[API Reference](https://github.com/Keno-GH/Autonomy/wiki/API-Reference)
-</details>
-
-<details close>
-<summary>XML Reference</summary>
-
-[Complete XML Guide](https://github.com/Keno-GH/Autonomy/wiki/XML-Reference)<br>
-[Field Descriptions](https://github.com/Keno-GH/Autonomy/wiki/Field-Reference)<br>
-[Validation Rules](https://github.com/Keno-GH/Autonomy/wiki/Validation-Rules)<br>
-[Best Practices](https://github.com/Keno-GH/Autonomy/wiki/Best-Practices)
-</details>
-
-## 🔍 Reference
-
-**Quick Links:**<br>
-[Installation](https://github.com/Keno-GH/Autonomy/wiki/Installation)<br>
-[Configuration](https://github.com/Keno-GH/Autonomy/wiki/Configuration)<br>
-[FAQ](https://github.com/Keno-GH/Autonomy/wiki/FAQ)<br>
-[Changelog](https://github.com/Keno-GH/Autonomy/wiki/Changelog)<br>
-[Known Issues](https://github.com/Keno-GH/Autonomy/wiki/Known-Issues)
-
-**Community:**<br>
-[Discord Server](https://discord.gg/your-server)<br>
-[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=your-mod-id)<br>
-[GitHub Issues](https://github.com/Keno-GH/Autonomy/issues)<br>
-[Contributing](https://github.com/Keno-GH/Autonomy/wiki/Contributing)
