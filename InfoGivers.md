@@ -40,9 +40,9 @@ All InfoGivers share this basic XML structure:
 | Type | Description |
 |------|-------------|
 | `sum` | Add all values together |
-| `average` | Calculate average of all values |
-| `maximum` | Return the highest value |
-| `minimum` | Return the lowest value |
+| `avg` | Calculate average of all values |
+| `max` | Return the highest value |
+| `min` | Return the lowest value |
 | `count` | Count number of items |
 
 ## Advanced Features
