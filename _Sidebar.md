@@ -4,6 +4,7 @@
 
 ## 📊 InfoGivers
 [InfoGivers Overview](https://github.com/Keno-GH/Autonomy/wiki/InfoGivers)<br>
+[🎯 Localized & Individualized](https://github.com/Keno-GH/Autonomy/wiki/Localized-and-Individualized-InfoGivers)<br>
 
 **Source Types:**<br>
 [ItemCount](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-ItemCount)<br>
