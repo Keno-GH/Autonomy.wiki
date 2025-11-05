@@ -19,7 +19,9 @@
 [Priority Givers Overview](https://github.com/Keno-GH/Autonomy/wiki/Priority-Givers)<br>
 [Creating Priority Rules](https://github.com/Keno-GH/Autonomy/wiki/Creating-Priority-Rules)<br>
 [Condition System](https://github.com/Keno-GH/Autonomy/wiki/Condition-System)<br>
-[Personality Offsets](https://github.com/Keno-GH/Autonomy/wiki/Personality-Offsets)
+[Personality Offsets](https://github.com/Keno-GH/Autonomy/wiki/Personality-Offsets)<br>
+[🎓 SkillGiver System](https://github.com/Keno-GH/Autonomy/wiki/SkillGiver)<br>
+[💖 PassionGiver System](https://github.com/Keno-GH/Autonomy/wiki/PassionGiver)
 
 ## 🔧 Advanced Features
 
