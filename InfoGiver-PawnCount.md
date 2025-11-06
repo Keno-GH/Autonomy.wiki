@@ -21,7 +21,7 @@ The **PawnCount** source type counts pawns (colonists, prisoners, animals, etc.)
             <li>
                 <hediffClass>Hediff_Injury</hediffClass>
                 <tendable>true</tendable>
-                <hediffTended>false</hediffTended>
+                <tended>false</tended>
             </li>
         </hediffs>
     </filters>
@@ -70,7 +70,7 @@ Filter by hediffs (injuries, illnesses, conditions):
         <li>
             <hediffClass>Hediff_Injury</hediffClass>    <!-- Injuries -->
             <tendable>true</tendable>                   <!-- Can be treated -->
-            <hediffTended>false</hediffTended>         <!-- Not yet treated -->
+            <tended>false</tended>                     <!-- Not yet treated -->
         </li>
         <li>
             <hediffClass>Hediff_MissingPart</hediffClass> <!-- Missing body parts -->
@@ -137,7 +137,7 @@ Filter by pawn skills and capabilities:
             <li>
                 <hediffClass>Hediff_Injury</hediffClass>
                 <tendable>true</tendable>
-                <hediffTended>false</hediffTended>
+                <tended>false</tended>
                 <severity>0.5</severity>  <!-- Serious injuries only -->
             </li>
         </hediffs>
