@@ -148,7 +148,6 @@ This example shows how to reduce firefighting priority for pawns with the pyroph
             <type>infoGiver</type>
             <infoDefName>PyrophobiaGeneInfoGiver</infoDefName>
             <calculation>Flat</calculation>
-            <infoRange>0~999</infoRange>
             <requestIndividualData>true</requestIndividualData>
         </li>
         <!-- Personality multipliers affect how strongly the pawn avoids fires -->

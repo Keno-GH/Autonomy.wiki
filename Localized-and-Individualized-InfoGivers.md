@@ -55,7 +55,6 @@ When an InfoGiver has `isLocalizable="true"`:
             <type>infoGiver</type>
             <infoDefName>RoomFilthLevel</infoDefName>
             <calculation>Flat</calculation>
-            <infoRange>0~20</infoRange>
             <requestLocalizedData>true</requestLocalizedData>  <!-- Request room data -->
         </li>
     </conditions>
@@ -136,7 +135,6 @@ When an InfoGiver has `isIndividualizable="true"`:
             <type>infoGiver</type>
             <infoDefName>IndividualColonyRecreationNeed</infoDefName>
             <calculation>Flat</calculation>
-            <infoRange>-1.0~1.0</infoRange>
             <requestDistanceFromGlobal>true</requestDistanceFromGlobal>  <!-- Request distance from average -->
         </li>
     </conditions>
