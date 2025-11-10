@@ -14,6 +14,17 @@ The `hediffCount` source type enables InfoGivers to track and measure hediffs (h
 <sourceType>hediffCount</sourceType>
 ```
 
+## Updates (2025-11-09)
+This page has been updated to match the current code behavior implemented in `InfoGiverManager` (see `GetPawnHediffValue` / `EvaluateHediffCount`). Key clarifications:
+- `hediffProperty` values are extracted per matching hediff and then combined according to the `<calculation>` you choose (Count, Sum, Avg, Max, Min).
+- `<hediffProperty>bleedRate</hediffProperty>` only returns meaningful values for injuries (`Hediff_Injury`). For non-injury hediffs it returns 0.
+- `infectionChance` requires a `HediffComp_Infecter` (returns 0 otherwise).
+- `immunityPerDay` / `severityPerDay` require `HediffComp_Immunizable`.
+- `hediffCount` is always individualizable (per-pawn), but can also be evaluated across the map to produce colony-level aggregates depending on the InfoGiver's flags.
+
+These match the implementation in `Source/Components/InfoGiverManager.cs` and the `hediffCount` system described in the project's implementation notes.
+
+
 ## Hediff Filtering
 
 Hediff filtering is done through the `filters.hediffs` array, which allows you to define multiple hediff filter criteria. Each hediff filter can specify a combination of class type and property filters.
@@ -108,47 +119,81 @@ Counts the number of matching hediffs:
 <hediffProperty>count</hediffProperty>
 <!-- Or omit to use count as default -->
 ```
+**Implementation:** Returns 1 for each matching hediff. When used with `<calculation>Sum</calculation>`, gives total count across all matching hediffs.
+
+**Example:** Pawn has 2 bleeding injuries + 1 infection. With filters targeting only bleeding injuries, `count` returns 2.
 
 #### severity
 Returns the severity value of hediffs:
 ```xml
 <hediffProperty>severity</hediffProperty>
 ```
-Example: A severity 0.5 gunshot wound returns 0.5
+**Implementation:** `GetPawnHediffValue()` reads `hediff.Severity` directly. Works with all hediff types.
+
+**Example:** A gunshot wound with severity 0.5 returns 0.5. With `<calculation>Sum</calculation>`, multiple injuries sum their severities (0.5 + 0.3 = 0.8).
 
 #### bleedRate
 Returns the bleed rate for injuries:
 ```xml
 <hediffProperty>bleedRate</hediffProperty>
 ```
-Only works with `Hediff_Injury` class hediffs.
+**Implementation:** `GetPawnHediffValue()` casts hediff to `Hediff_Injury` and reads `injury.BleedingRate`. Returns 0 for non-injury hediffs.
+
+**Hediff requirement:** Only `Hediff_Injury` class hediffs have meaningful bleed rates (cuts, gunshots, burns, etc.). Diseases, implants, and other hediff types return 0.
+
+**Example:** A bleeding cut with rate 0.02 returns 0.02. With `<calculation>Sum</calculation>` across multiple bleeding injuries (0.02 + 0.05 + 0.01 = 0.08), returns total colony bleed rate.
+
+**Use case:** Emergency triage — prioritize medical care when total bleed rate exceeds critical threshold (e.g., >0.1 means someone will die soon).
 
 #### infectionChance
 Returns the infection chance value:
 ```xml
 <hediffProperty>infectionChance</hediffProperty>
 ```
-Only works with hediffs that have `HediffComp_Infecter`.
+**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Infecter` component and reads infection chance. Returns 0 if component not present.
+
+**Hediff requirement:** Only tendable injuries with infection risk (cuts, gunshots, bruises). Diseases, implants, and non-infectious injuries return 0.
+
+**Example:** An untended cut with 8% infection chance returns 0.08. With `<calculation>Max</calculation>`, returns highest infection risk across all injuries.
+
+**Use case:** Preventive medicine — prioritize tending injuries with high infection risk before they become infected.
 
 #### painOffset
 Returns the pain caused by the hediff:
 ```xml
 <hediffProperty>painOffset</hediffProperty>
 ```
+**Implementation:** `GetPawnHediffValue()` reads `hediff.PainOffset` property. Works with all hediff types that affect pain.
+
+**Example:** A painful injury with pain offset 0.2 returns 0.2. With `<calculation>Sum</calculation>`, returns total pain across all matching hediffs.
+
+**Use case:** Pain management — prioritize medical care or pain relief for pawns with high total pain values (affects consciousness and work efficiency).
 
 #### immunityPerDay
 Returns the immunity gain per day for immunizable diseases:
 ```xml
 <hediffProperty>immunityPerDay</hediffProperty>
 ```
-Only works with hediffs that have `HediffComp_Immunizable`.
+**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Immunizable` component and reads `immunityPerDaySick`. Returns 0 if component not present.
+
+**Hediff requirement:** Only diseases with immunity mechanics (flu, plague, sleeping sickness, etc.). Injuries, implants, and non-immunizable conditions return 0.
+
+**Example:** Flu with immunity gain 0.15/day returns 0.15. With `<calculation>Avg</calculation>`, returns average immunity gain rate across all infected pawns.
+
+**Use case:** Disease prognosis — identify pawns with low immunity gain rates who need medical intervention to survive.
 
 #### severityPerDay
 Returns the severity change per day:
 ```xml
 <hediffProperty>severityPerDay</hediffProperty>
 ```
-For immunizable diseases, returns different values based on immunity status.
+**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Immunizable` component and reads appropriate severity change rate (depends on immunity status). Returns 0 if component not present.
+
+**Hediff requirement:** Only immunizable diseases. Returns the rate at which the disease is progressing or healing based on current immunity status.
+
+**Example:** Plague with severity increase 0.5/day returns 0.5. If immunity is winning, may return negative value (disease receding).
+
+**Use case:** Critical care — identify diseases progressing faster than immunity can handle (severity/day > immunity/day means death approaching).
 
 ## Calculation Types
 
@@ -159,6 +204,12 @@ Since `hediffCount` works with numeric values, all calculation types are support
 - **Avg**: Average property value per pawn
 - **Max**: Maximum property value found
 - **Min**: Minimum property value found
+
+Notes on aggregation and scope:
+- When `isIndividualizable` is true and individual data is requested, the evaluation returns per-pawn values (e.g., a pawn's sum of `bleedRate` across their injuries). PriorityGivers can request those per-pawn values.
+- When evaluated globally (not individualized), `Calculate` operations operate across the filtered set of pawns/heddifs and return a single number (for example, `Sum` returns the sum of the property across all matching hediffs in the filtered pawns).
+
+This behavior is implemented in `InfoGiverManager.EvaluateHediffCount()` which calls `GetPawnHediffValue()` to extract per-hediff values and then aggregates them according to `<calculation>`.
 
 ## Individualization
 
@@ -218,11 +269,16 @@ This InfoGiver tracks the total severity of untended injuries that could get inf
 ```
 
 **How it works:**
-- Targets only `Hediff_Injury` class (cuts, gunshots, burns, etc.)
-- Filters for tendable, untended injuries with infection risk
-- Returns the sum of severity values
-- A pawn with a 0.6 severity gunshot and 0.3 severity cut returns 0.9
-- Urgent flag ensures frequent updates (every 10 ticks)
+- `<hediffProperty>severity</hediffProperty>` — For each matching hediff, `GetPawnHediffValue()` reads `hediff.Severity` (a float, e.g., 0.6 for a moderate gunshot).
+- `<calculation>Sum</calculation>` — Aggregates all severity values. For a pawn with a 0.6 severity gunshot and 0.3 severity cut, the sum is 0.9.
+- `<isIndividualizable>true</isIndividualizable>` — Per-pawn data available. PriorityGivers can request individual values (Pawn A: 0.9, Pawn B: 0.2) or distance from global average.
+- **Filters:** Targets only `Hediff_Injury` class (cuts, gunshots, burns), tendable, untended, with infection risk (`HediffComp_Infecter` present).
+- **Urgent flag:** Updates every 10 ticks (~0.17 seconds) for real-time medical response.
+
+**What the InfoGiver returns:**
+- Global (default): Sum of severity across all matching injuries in all filtered pawns. If Pawn A has 0.9 total and Pawn B has 0.2, the global value is 1.1.
+- Individual (when requested by PriorityGiver): Each pawn's personal sum. Pawn A => 0.9, Pawn B => 0.2.
+- Distance from global: How far above/below the colony average a specific pawn is.
 
 ### Example 2: Total Colony Bleed Rate
 
@@ -257,6 +313,15 @@ Track total bleeding across the colony for emergency medical response:
 </Autonomy.InfoGiverDef>
 ```
 
+How this returns values (quick reference):
+- The manager iterates each pawn that passes the `filters` and, for each matching `Hediff_Injury`, reads `hediff.BleedingRate` (via `GetPawnHediffValue`).
+- If `<calculation>Sum</calculation>` the returned value is the sum of all those bleeding rates across all filtered pawns. If the InfoGiver is individualizable and requested per-pawn, the sum is calculated per pawn (each pawn's combined bleeding rate).
+
+Example explanation: if Pawn A has two bleeding injuries with rates 0.02 and 0.03, and Pawn B has one with 0.05, then:
+- Individualized requests: Pawn A => 0.05, Pawn B => 0.05
+- Global (non-individual) Sum: TotalColonyBleedRate => 0.1
+
+
 ### Example 3: Individual Disease Tracking
 
 Track immunizable diseases per pawn for personalized medical care:
@@ -289,6 +354,18 @@ Track immunizable diseases per pawn for personalized medical care:
     </filters>
 </Autonomy.InfoGiverDef>
 ```
+
+**How it works:**
+- `<calculation>Count</calculation>` — Since no `hediffProperty` is specified, defaults to `count`. Returns the number of matching hediffs.
+- `<isImmunizable>true</isImmunizable>` — Targets diseases with immunity mechanics (flu, plague, sleeping sickness, etc.). Requires `HediffComp_Immunizable`.
+- `<tendable>true</tendable>` — Only counts diseases that can be tended (excludes things like malnutrition or blood loss).
+- `<isIndividualizable>true</isIndividualizable>` — Per-pawn tracking. If Pawn A has flu and plague (count: 2) and Pawn B has only flu (count: 1), those individual values are available.
+
+**What the InfoGiver returns:**
+- Global: Total number of immunizable, tendable diseases across all filtered pawns. If 3 pawns each have 1 disease, global count is 3.
+- Individual: Each pawn's disease count. Useful for prioritizing medical care for pawns with multiple diseases.
+
+**Use case:** Prioritize doctors to treat pawns with multiple concurrent diseases, or trigger alert when disease count exceeds threshold.
 
 ### Example 4: Multiple Hediff Filters
 
@@ -324,6 +401,21 @@ You can define multiple hediff filters to match different types of hediffs. A pa
 </Autonomy.InfoGiverDef>
 ```
 
+**How it works:**
+- `<calculation>Count</calculation>` — Counts matching hediffs (defaults to `count` property).
+- **Multiple filters (OR logic):** A hediff matches if it passes ANY filter in the `<hediffs>` array:
+  - Filter 1: Untended bleeding injuries (`Hediff_Injury` with `hasBleedRate` and not `tended`).
+  - Filter 2: Any immunizable disease (flu, plague, etc.).
+- `<isIndividualizable>true</isIndividualizable>` — Per-pawn tracking.
+
+**What the InfoGiver returns:**
+- If Pawn A has 2 bleeding injuries (untended) and flu, count is 3 (all match).
+- If Pawn B has 1 tended bleeding injury and plague, count is 1 (only plague matches; tended injury filtered out).
+- Global: Sum across all matching hediffs in all filtered pawns.
+- Individual: Each pawn's count of critical conditions.
+
+**Use case:** Emergency medical triage — prioritize pawns with multiple critical conditions (bleeding + disease).
+
 ## Use Cases
 
 ### 1. **Emergency Medical Response**
@@ -349,6 +441,8 @@ You can define multiple hediff filters to match different types of hediffs. A pa
 ## Integration with PriorityGivers
 
 ### Example: Prioritize Tending Based on Infection Risk
+
+This example shows how to use a `hediffCount` InfoGiver with a PriorityGiver to dynamically adjust medical work priorities:
 
 ```xml
 <Autonomy.PriorityGiverDef>
@@ -395,6 +489,20 @@ You can define multiple hediff filters to match different types of hediffs. A pa
 </Autonomy.PriorityGiverDef>
 ```
 
+**How this works:**
+1. **InfoGiver evaluation:** `UntendedInfectionRiskSeverity` (from Example 1) calculates per-pawn severity sum of untended infectious injuries.
+2. **Individual data request:** `<requestIndividualData>true</requestIndividualData>` tells the manager to return each pawn's personal value, not the colony-wide sum.
+3. **Priority assignment:** Based on the pawn's individual infection risk severity:
+   - 0.0 severity (no untended infectious injuries) → priority +0
+   - 0.01-0.5 severity (minor cuts) → priority +5
+   - 0.51-1.0 severity (moderate gunshot) → priority +10
+   - 1.01+ severity (multiple severe injuries) → priority +20
+4. **Work targeting:** Only affects `TendPatient` WorkGiver, so doctors prioritize high-risk patients.
+
+**Result:** Doctors automatically prioritize colonists with severe untended infectious injuries over minor cuts, without manual priority management.
+
+**Technical detail:** The PriorityGiver calls `InfoGiverManager.GetLastResult(infoDefName, condition, requestingPawn)` which internally uses `individualData` to return the pawn-specific severity sum calculated by `CollectIndividualHediffCountData()`.
+
 ## Technical Notes
 
 ### Performance
@@ -410,6 +518,10 @@ You can define multiple hediff filters to match different types of hediffs. A pa
 - **immunityPerDay**: Requires HediffComp_Immunizable, uses immunityPerDaySick
 - **severityPerDay**: Requires HediffComp_Immunizable, uses appropriate severity change rate
 - **painOffset**: Uses hediff.PainOffset property
+
+Implementation references:
+- Code: `Source/Components/InfoGiverManager.cs` (methods: `EvaluateHediffCount`, `GetPawnHediffValue`, `HediffMatchesFilter`, `CollectIndividualHediffCountData`).
+- Defs: `1.6/Defs/PatientGivers.xml` contains example InfoGiver defs that use the new `filters.hediffs` structure.
 
 ### Compatibility
 - Works with all vanilla hediffs
@@ -458,6 +570,22 @@ You can combine multiple filter properties within a single hediff filter for pre
     </filters>
 </Autonomy.InfoGiverDef>
 ```
+
+**How it works:**
+- `<calculation>Count</calculation>` — Counts hediffs matching all criteria (AND logic within a single filter).
+- **Combined filters (AND logic):** A hediff must pass ALL properties within the filter:
+  - Must be `Hediff_Injury`
+  - Must be `tendable` AND not `tended`
+  - Must have `hasBleedRate` (actively bleeding)
+- `<isIndividualizable>true</isIndividualizable>` — Per-pawn tracking.
+
+**What the InfoGiver returns:**
+- Only counts injuries that meet ALL criteria (bleeding, untended, tendable).
+- Tended bleeding injuries are excluded (fail `tended>false</tended>` check).
+- Non-bleeding injuries are excluded (fail `hasBleedRate>true</hasBleedRate>` check).
+- If Pawn A has 2 untended bleeding cuts and 1 tended bleeding gunshot, count is 2 (only untended ones).
+
+**Use case:** Urgent medical response for life-threatening bleeding that hasn't been treated yet. Combine with a PriorityGiver to boost doctor priority for colonists with critical bleeds.
 
 ## See Also
 - [InfoGiver Overview](Home.md#infogiver-system)
