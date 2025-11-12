@@ -169,31 +169,108 @@ Returns the pain caused by the hediff:
 
 **Use case:** Pain management — prioritize medical care or pain relief for pawns with high total pain values (affects consciousness and work efficiency).
 
-#### immunityPerDay
-Returns the immunity gain per day for immunizable diseases:
+#### immunityPerDay (BASE RATE)
+Returns the BASE immunity gain per day for immunizable diseases:
 ```xml
 <hediffProperty>immunityPerDay</hediffProperty>
 ```
-**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Immunizable` component and reads `immunityPerDaySick`. Returns 0 if component not present.
+**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Immunizable` component and reads `immunityPerDaySick`. Returns the base rate defined in the disease's HediffCompProperties_Immunizable.
 
 **Hediff requirement:** Only diseases with immunity mechanics (flu, plague, sleeping sickness, etc.). Injuries, implants, and non-immunizable conditions return 0.
 
-**Example:** Flu with immunity gain 0.15/day returns 0.15. With `<calculation>Avg</calculation>`, returns average immunity gain rate across all infected pawns.
+**Important:** This returns the BASE rate from the hediff definition and **does NOT** consider:
+- Pawn's ImmunityGainSpeed stat (affected by bed quality, food quality, tending)
+- Pawn's current needs (Rest, Food)
+- Medicine quality used in tending
+- Room cleanliness
+- Any other factors that modify immunity gain
 
-**Use case:** Disease prognosis — identify pawns with low immunity gain rates who need medical intervention to survive.
+**Example:** Flu with base immunity gain 0.15/day always returns 0.15, regardless of whether the pawn is in a hospital bed or on the ground.
 
-#### severityPerDay
-Returns the severity change per day:
+**Use case:** Theoretical disease analysis, but not recommended for gameplay decisions. Use `effectiveImmunityPerDay` instead.
+
+#### effectiveImmunityPerDay (ACTUAL RATE)
+Returns the ACTUAL immunity gain per day after considering all modifiers:
+```xml
+<hediffProperty>effectiveImmunityPerDay</hediffProperty>
+```
+**Implementation:** Uses `ImmunityRecord.ImmunityChangePerTick()` which calculates the real immunity gain considering:
+- Base immunityPerDaySick from the hediff definition
+- Pawn's ImmunityGainSpeed stat (modified by medical conditions, bed quality, etc.)
+- Random factor (0.8x to 1.2x) based on hediff instance
+- All other game factors that affect immunity
+
+**Hediff requirement:** Only diseases with immunity mechanics. Returns 0 for non-immunizable hediffs.
+
+**Example:** 
+- Flu base rate: 0.15/day
+- Pawn in poor bed (ImmunityGainSpeed: 0.8): Effective rate = 0.15 × 0.8 × random = ~0.12/day
+- Same pawn in hospital bed (ImmunityGainSpeed: 1.3): Effective rate = 0.15 × 1.3 × random = ~0.195/day
+
+**Use case:** **RECOMMENDED** for disease management — shows actual immunity progression rate considering current conditions. Use this to make accurate decisions about whether a pawn will survive or needs better medical care.
+
+#### severityPerDay (BASE RATE)
+Returns the BASE severity change per day:
 ```xml
 <hediffProperty>severityPerDay</hediffProperty>
 ```
-**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Immunizable` component and reads appropriate severity change rate (depends on immunity status). Returns 0 if component not present.
+**Implementation:** `GetPawnHediffValue()` looks for `HediffComp_Immunizable` component and reads `severityPerDayNotImmune` or `severityPerDayImmune` based on immunity status.
 
-**Hediff requirement:** Only immunizable diseases. Returns the rate at which the disease is progressing or healing based on current immunity status.
+**Hediff requirement:** Only immunizable diseases.
 
-**Example:** Plague with severity increase 0.5/day returns 0.5. If immunity is winning, may return negative value (disease receding).
+**Important:** This returns the BASE rate from the hediff definition and **does NOT** consider:
+- Random severity factor (0.8x to 1.2x)
+- Severity modifiers from other hediffs
+- Any game factors that modify disease progression
 
-**Use case:** Critical care — identify diseases progressing faster than immunity can handle (severity/day > immunity/day means death approaching).
+**Example:** Plague with base severity 0.5/day returns 0.5, regardless of actual conditions affecting the pawn.
+
+**Use case:** Theoretical disease analysis, but not recommended for gameplay decisions. Use `effectiveSeverityPerDay` instead.
+
+#### effectiveSeverityPerDay (ACTUAL RATE)
+Returns the ACTUAL severity change per day after considering all modifiers:
+```xml
+<hediffProperty>effectiveSeverityPerDay</hediffProperty>
+```
+**Implementation:** Uses `HediffComp_Immunizable.SeverityChangePerDay()` which calculates the real severity change considering:
+- Base severity rate (NotImmune or Immune variant)
+- Random severity factor (unique per disease instance)
+- Severity modifiers from other hediffs
+- All other game factors
+
+**Hediff requirement:** Only immunizable diseases. Returns 0 for non-immunizable hediffs.
+
+**Example:** 
+- Plague base rate: 0.5/day
+- Random factor: 1.1x
+- Modifier from other hediffs: 0.9x
+- Effective rate = 0.5 × 1.1 × 0.9 = 0.495/day
+
+**Use case:** **RECOMMENDED** for disease management — shows actual disease progression rate. Compare with `effectiveImmunityPerDay` to determine if immunity is winning the race against the disease.
+
+### Immunity vs Severity: Which Properties to Use?
+
+For bed rest priority and disease management:
+
+**DON'T USE:** `immunityPerDay` and `severityPerDay`
+- These give base rates that ignore pawn conditions
+- Will give incorrect priorities
+
+**DO USE:** `effectiveImmunityPerDay` and `effectiveSeverityPerDay`
+- These reflect actual game mechanics
+- Account for bed quality, food, stats, tending quality
+- Provide accurate decision-making data
+
+**Example comparison:**
+```xml
+<!-- WRONG: Uses base rates -->
+<infoDefName1>ImmunizationPerDay</infoDefName1>
+<infoDefName2>SeverityPerDay</infoDefName2>
+
+<!-- CORRECT: Uses effective rates -->
+<infoDefName1>EffectiveImmunizationPerDay</infoDefName1>
+<infoDefName2>EffectiveSeverityPerDay</infoDefName2>
+```
 
 ## Calculation Types
 
