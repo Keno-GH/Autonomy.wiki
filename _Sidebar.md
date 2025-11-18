@@ -12,8 +12,7 @@
 [PawnStat](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-PawnStat)<br>
 [PawnNeed](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-PawnNeed)<br>
 [ConstructionCount](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-ConstructionCount)<br>
-[MapCondition](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-MapCondition)<br>
-[Weather](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-Weather)
+[MapCondition](https://github.com/Keno-GH/Autonomy/wiki/InfoGiver-MapCondition)
 
 ## 🎯 Priority Givers
 [Priority Givers Overview](https://github.com/Keno-GH/Autonomy/wiki/Priority-Givers)<br>
@@ -49,7 +48,6 @@
 
 [Emergency Medical Response](https://github.com/Keno-GH/Autonomy/wiki/Example-Emergency-Medical)<br>
 [Resource Management](https://github.com/Keno-GH/Autonomy/wiki/Example-Resource-Management)<br>
-[Weather-Based Priorities](https://github.com/Keno-GH/Autonomy/wiki/Example-Weather-Priorities)<br>
 [Skill-Based Assignment](https://github.com/Keno-GH/Autonomy/wiki/Example-Skill-Assignment)
 </details>
 

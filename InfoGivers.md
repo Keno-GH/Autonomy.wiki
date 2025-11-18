@@ -30,8 +30,7 @@ InfoGivers use different **source types** to collect data from specific game sys
 - **[PawnStat](InfoGiver-PawnStat)** - Get individual pawn statistics
 - **[PawnNeed](InfoGiver-PawnNeed)** - Get individual pawn needs (hunger, mood, etc.)
 - **[ConstructionCount](InfoGiver-ConstructionCount)** - Count construction projects
-- **[MapCondition](InfoGiver-MapCondition)** - Assess map-level conditions and threats
-- **[Weather](InfoGiver-Weather)** - Evaluate weather conditions
+- **[MapCondition](InfoGiver-MapCondition)** - Access map conditions, weather, and environmental data
 
 ## Basic Structure
 
@@ -107,10 +106,10 @@ When queried with a pawn context and distance request, this will return how far 
 
 ### Supported Source Types
 
-| Feature | ItemCount | PawnCount | PawnStat | PawnNeed | Construction | MapCondition | Weather |
-|---------|-----------|-----------|----------|----------|--------------|--------------|---------|
-| **Localizable** | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| **Individualizable** | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Feature | ItemCount | PawnCount | PawnStat | PawnNeed | Construction | MapCondition |
+|---------|-----------|-----------|----------|----------|--------------|--------------|
+| **Localizable** | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| **Individualizable** | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
 
 ## Test Examples
 

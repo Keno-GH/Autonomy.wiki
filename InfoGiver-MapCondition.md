@@ -1,303 +1,261 @@
 # InfoGiver: MapCondition
 
-The **MapCondition** source type analyzes map-wide conditions like threats, environmental hazards, and strategic situations to help prioritize defensive and emergency responses.
+The **MapCondition** source type provides access to map-wide data including weather conditions, environmental properties, and active game conditions. This unified system replaces the deprecated Weather sourceType.
 
 ## Example Usage
 
 ```xml
+<!-- Direct property access -->
 <Autonomy.InfoGiverDef>
-    <defName>ThreatLevelAssessment</defName>
-    <label>Current threat level</label>
-    <description>Assesses current threat level based on raids, hostile pawns, and map conditions</description>
+    <defName>MapTemperature</defName>
+    <label>Current map temperature</label>
+    <description>Tracks the current outdoor temperature</description>
     
     <sourceType>mapCondition</sourceType>
-    <calculation>max</calculation>
+    <targetValue>OutdoorTemp</targetValue>
+</Autonomy.InfoGiverDef>
+
+<!-- Check for specific game conditions -->
+<Autonomy.InfoGiverDef>
+    <defName>ToxicFallout</defName>
+    <label>Toxic fallout active</label>
+    <description>Returns 1 if toxic fallout is currently active</description>
     
-    <conditions>
-        <li>
-            <type>hostilePawnsNearby</type>
-            <range>50</range>
-            <weight>3.0</weight>
-        </li>
-        <li>
-            <type>raidInProgress</type>
-            <weight>5.0</weight>
-        </li>
-    </conditions>
+    <sourceType>mapCondition</sourceType>
+    <targetGameConditions>
+        <li>ToxicFallout</li>
+    </targetGameConditions>
+</Autonomy.InfoGiverDef>
+
+<!-- Check for conditions with specific properties -->
+<Autonomy.InfoGiverDef>
+    <defName>PennedAnimalsSeekShelter</defName>
+    <label>Shelter-seeking conditions</label>
+    <description>Counts active conditions that make penned animals seek shelter</description>
+    
+    <sourceType>mapCondition</sourceType>
+    <targetGameConditionsWithProperties>
+        <li>pennedAnimalsSeekShelter</li>
+    </targetGameConditionsWithProperties>
 </Autonomy.InfoGiverDef>
 ```
 
-## Metadata
-Use an unique defName, descriptive label, and clear description to identify the InfoGiver.
+## Configuration Options
+
+### 1. Direct Property Access (`targetValue`)
+
+Access map, weather, and temperature properties directly by name.
+
 ```xml
-<defName>YourName.YourInfoGiver</defName> <!-- Make it unique by including your name or mod name -->
-<label>Your InfoGiver Label</label> <!-- Keep it very short, as it will be displayed in lists -->
-<description>What this InfoGiver monitors and analyzes</description>
+<targetValue>PropertyName</targetValue>
 ```
 
-## InfoGiver Data
-Specify the sourceType as `mapCondition` and choose appropriate calculation method.
+**Available Properties:**
+
+| Property | Source | Returns | Description |
+|----------|--------|---------|-------------|
+| `OutdoorTemp` | map.mapTemperature | float | Current outdoor temperature in Celsius |
+| `SeasonalTemp` | map.mapTemperature | float | Seasonal baseline temperature |
+| `CurMoveSpeedMultiplier` | map.weatherManager | float | Current movement speed multiplier (0.0-1.0+) |
+| `CurWeatherAccuracyMultiplier` | map.weatherManager | float | Current accuracy multiplier (0.0-1.0+) |
+| `RainRate` | map.weatherManager | float | Current rain intensity (0.0-1.0) |
+| `SnowRate` | map.weatherManager | float | Current snow intensity (0.0-1.0) |
+
+**Example:**
 ```xml
-<sourceType>mapCondition</sourceType>
-<calculation>max</calculation>  <!-- max, sum, avg work well -->
+<Autonomy.InfoGiverDef>
+    <defName>WeatherMoveSpeedMultiplier</defName>
+    <label>Movement speed multiplier</label>
+    <description>Current weather impact on movement speed</description>
+    
+    <sourceType>mapCondition</sourceType>
+    <targetValue>CurMoveSpeedMultiplier</targetValue>
+</Autonomy.InfoGiverDef>
 ```
 
-## Condition Types
+### 2. Game Condition Check (`targetGameConditions`)
 
-### Threat Conditions
-Monitor various threat situations:
+Check if specific game conditions are currently active. Returns a count of how many matching conditions are active (OR logic - any matching).
+
 ```xml
-<conditions>
-    <li>
-        <type>hostilePawnsNearby</type>
-        <range>30</range>              <!-- Detection range in tiles -->
-        <weight>2.0</weight>           <!-- Threat severity multiplier -->
-    </li>
-    <li>
-        <type>raidInProgress</type>
-        <weight>5.0</weight>           <!-- Maximum threat level -->
-    </li>
-    <li>
-        <type>mechanoidPresence</type>
-        <weight>4.0</weight>           <!-- Mechanoid threat level -->
-    </li>
-</conditions>
+<targetGameConditions>
+    <li>GameConditionDefName1</li>
+    <li>GameConditionDefName2</li>
+</targetGameConditions>
 ```
 
-### Environmental Conditions
+**Common Game Conditions:**
+- `ToxicFallout`
+- `VolcanicWinter`
+- `Eclipse`
+- `SolarFlare`
+- `Flashstorm`
+- `Aurora`
+- `PsychicDrone`
+
+**Example:**
 ```xml
-<conditions>
-    <li>
-        <type>toxicFallout</type>
-        <weight>2.0</weight>           <!-- Environmental hazard -->
-    </li>
-    <li>
-        <type>volcanicWinter</type>
-        <weight>1.5</weight>           <!-- Cold weather emergency -->
-    </li>
-    <li>
-        <type>solarFlare</type>
-        <weight>1.0</weight>           <!-- Power outage condition -->
-    </li>
-</conditions>
+<Autonomy.InfoGiverDef>
+    <defName>DangerousWeatherActive</defName>
+    <label>Dangerous weather conditions</label>
+    <description>Counts active dangerous weather events</description>
+    
+    <sourceType>mapCondition</sourceType>
+    <targetGameConditions>
+        <li>ToxicFallout</li>
+        <li>Flashstorm</li>
+    </targetGameConditions>
+</Autonomy.InfoGiverDef>
 ```
 
-### Strategic Conditions
+### 3. Condition Property Check (`targetGameConditionsWithProperties`)
+
+Check for game conditions that have specific boolean properties. Returns count of active conditions that have ALL specified properties (OR on conditions, AND on properties).
+
 ```xml
-<conditions>
-    <li>
-        <type>siegeInProgress</type>
-        <weight>3.0</weight>           <!-- Siege warfare -->
-    </li>
-    <li>
-        <type>psychicDrone</type>
-        <weight>2.0</weight>           <!-- Mental health threat -->
-    </li>
-    <li>
-        <type>fireNearby</type>
-        <range>25</range>              <!-- Fire emergency -->
-        <weight>2.5</weight>
-    </li>
-</conditions>
+<targetGameConditionsWithProperties>
+    <li>propertyName1</li>
+    <li>propertyName2</li>
+</targetGameConditionsWithProperties>
 ```
 
-## Common Condition Types
+**Common Properties:**
+- `pennedAnimalsSeekShelter` - Animals should seek shelter
+- `canDoFrostingSnowman` - Can build snowmen
+- `preventRain` - Prevents rainfall
+- `temperatureOffset` - Has temperature modifier
 
-| Condition Type | Description | Typical Weight |
-|----------------|-------------|----------------|
-| `raidInProgress` | Active raid in progress | 5.0 (Critical) |
-| `siegeInProgress` | Siege weapons targeting base | 3.0 (High) |
-| `mechanoidPresence` | Mechanoids on map | 4.0 (High) |
-| `hostilePawnsNearby` | Enemies in range | 2.0-3.0 (Variable) |
-| `toxicFallout` | Environmental poison | 2.0 (Moderate) |
-| `solarFlare` | Power disruption | 1.0 (Low) |
-| `fireNearby` | Fire emergency | 2.5 (Moderate-High) |
-
-## Calculation Methods
-
-| Method | Best For | Example Use |
-|--------|----------|-------------|
-| `max` | Highest threat priority | Emergency response |
-| `sum` | Total threat accumulation | Overall danger level |
-| `avg` | Average threat baseline | General alertness |
-
-## Range and Weighting
-Control detection ranges and threat priorities:
+**Example:**
 ```xml
-<conditions>
-    <li>
-        <type>hostilePawnsNearby</type>
-        <range>50</range>              <!-- 50-tile detection radius -->
-        <weight>3.0</weight>           <!-- High priority multiplier -->
-        <minCount>2</minCount>         <!-- Minimum enemies to trigger -->
-    </li>
-</conditions>
+<Autonomy.InfoGiverDef>
+    <defName>ShelterSeeking</defName>
+    <label>Shelter-seeking conditions</label>
+    <description>Conditions requiring colonists and animals to seek shelter</description>
+    
+    <sourceType>mapCondition</sourceType>
+    <targetGameConditionsWithProperties>
+        <li>pennedAnimalsSeekShelter</li>
+    </targetGameConditionsWithProperties>
+</Autonomy.InfoGiverDef>
 ```
 
 ## Complete Examples
 
-### Example 1: Comprehensive Threat Monitor
+### Example 1: Temperature-Based Priority
 ```xml
 <Autonomy.InfoGiverDef>
-    <defName>ComprehensiveThreatLevel</defName>
-    <label>Total threat assessment</label>
-    <description>Monitors all major threat types for emergency prioritization</description>
+    <defName>MapTemperature</defName>
+    <label>Current map temperature</label>
+    <description>Tracks outdoor temperature for climate-sensitive priorities</description>
+    
+    <isLocalizable>false</isLocalizable>
+    <isIndividualizable>false</isIndividualizable>
+    <isUrgent>false</isUrgent>
     
     <sourceType>mapCondition</sourceType>
-    <calculation>max</calculation>
-    
-    <conditions>
-        <li>
-            <type>raidInProgress</type>
-            <weight>5.0</weight>
-        </li>
-        <li>
-            <type>siegeInProgress</type>
-            <weight>4.0</weight>
-        </li>
-        <li>
-            <type>mechanoidPresence</type>
-            <weight>4.5</weight>
-        </li>
-        <li>
-            <type>hostilePawnsNearby</type>
-            <range>40</range>
-            <weight>3.0</weight>
-            <minCount>1</minCount>
-        </li>
-        <li>
-            <type>fireNearby</type>
-            <range>30</range>
-            <weight>2.5</weight>
-        </li>
-    </conditions>
-    
-    <!-- Return as threat level 0-100% -->
-    <targetAmountSource>
-        <flatValue>5</flatValue>  <!-- Max weight = 100% -->
-    </targetAmountSource>
-    <returnAsPercentage>true</returnAsPercentage>
+    <targetValue>OutdoorTemp</targetValue>
 </Autonomy.InfoGiverDef>
 ```
 
-### Example 2: Environmental Hazard Monitor
+### Example 2: Weather Impact Monitor
 ```xml
 <Autonomy.InfoGiverDef>
-    <defName>EnvironmentalHazards</defName>
-    <label>Environmental danger level</label>
-    <description>Monitors weather and environmental threats requiring shelter</description>
+    <defName>WeatherAccuracyMultiplier</defName>
+    <label>Combat accuracy modifier</label>
+    <description>Tracks weather impact on shooting accuracy</description>
+    
+    <isLocalizable>false</isLocalizable>
+    <isIndividualizable>false</isIndividualizable>
+    <isUrgent>false</isUrgent>
     
     <sourceType>mapCondition</sourceType>
-    <calculation>sum</calculation>
-    
-    <conditions>
-        <li>
-            <type>toxicFallout</type>
-            <weight>3.0</weight>
-        </li>
-        <li>
-            <type>volcanicWinter</type>
-            <weight>2.0</weight>
-        </li>
-        <li>
-            <type>nuclearWinter</type>
-            <weight>2.5</weight>
-        </li>
-        <li>
-            <type>extremeTemperature</type>
-            <weight>1.5</weight>
-        </li>
-    </conditions>
+    <targetValue>CurWeatherAccuracyMultiplier</targetValue>
 </Autonomy.InfoGiverDef>
 ```
 
-### Example 3: Combat Readiness Assessment
+### Example 3: Toxic Fallout Detection
 ```xml
 <Autonomy.InfoGiverDef>
-    <defName>CombatReadinessNeeded</defName>
-    <label>Combat readiness requirement</label>
-    <description>Determines urgency of military preparations</description>
+    <defName>ToxicFallout</defName>
+    <label>Toxic fallout status</label>
+    <description>Returns 1 when toxic fallout is active, 0 otherwise</description>
+    
+    <isLocalizable>false</isLocalizable>
+    <isIndividualizable>false</isIndividualizable>
+    <isUrgent>true</isUrgent>
     
     <sourceType>mapCondition</sourceType>
-    <calculation>max</calculation>
-    
-    <conditions>
-        <li>
-            <type>hostilePawnsNearby</type>
-            <range>60</range>
-            <weight>2.0</weight>
-            <minCount>1</minCount>
-        </li>
-        <li>
-            <type>raidInProgress</type>
-            <weight>5.0</weight>
-        </li>
-        <li>
-            <type>mechanoidPresence</type>
-            <weight>4.0</weight>
-        </li>
-        <li>
-            <type>psychicDrone</type>
-            <weight>1.0</weight>  <!-- Affects combat effectiveness -->
-        </li>
-    </conditions>
-    
-    <!-- Scale based on combat capability -->
-    <targetAmountSource>
-        <infoDefName>CombatCapableColonists</infoDefName>
-        <multiplier>1</multiplier>
-    </targetAmountSource>
-    <returnAsPercentage>true</returnAsPercentage>
+    <targetGameConditions>
+        <li>ToxicFallout</li>
+    </targetGameConditions>
 </Autonomy.InfoGiverDef>
 ```
 
-### Example 4: Emergency Response Coordinator
+### Example 4: Multi-Condition Check
 ```xml
 <Autonomy.InfoGiverDef>
-    <defName>EmergencyResponseLevel</defName>
-    <label>Emergency response needed</label>
-    <description>Coordinates emergency response based on immediate threats</description>
+    <defName>HazardousConditions</defName>
+    <label>Hazardous conditions count</label>
+    <description>Counts multiple dangerous environmental conditions</description>
+    
+    <isLocalizable>false</isLocalizable>
+    <isIndividualizable>false</isIndividualizable>
+    <isUrgent>true</isUrgent>
     
     <sourceType>mapCondition</sourceType>
-    <calculation>sum</calculation>
+    <targetGameConditions>
+        <li>ToxicFallout</li>
+        <li>VolcanicWinter</li>
+        <li>Eclipse</li>
+    </targetGameConditions>
+</Autonomy.InfoGiverDef>
+```
+
+### Example 5: Shelter-Seeking Conditions
+```xml
+<Autonomy.InfoGiverDef>
+    <defName>PennedAnimalsSeekShelter</defName>
+    <label>Shelter-seeking weather</label>
+    <description>Detects conditions where animals should be indoors</description>
     
-    <conditions>
-        <li>
-            <type>fireNearby</type>
-            <range>25</range>
-            <weight>3.0</weight>
-        </li>
-        <li>
-            <type>hostilePawnsNearby</type>
-            <range>30</range>
-            <weight>2.0</weight>
-        </li>
-        <li>
-            <type>raidInProgress</type>
-            <weight>4.0</weight>
-        </li>
-        <li>
-            <type>medicalEmergency</type>
-            <weight>2.5</weight>
-        </li>
-    </conditions>
+    <isLocalizable>false</isLocalizable>
+    <isIndividualizable>false</isIndividualizable>
+    <isUrgent>true</isUrgent>
     
-    <!-- Threshold-based activation -->
-    <minThreshold>2.0</minThreshold>  <!-- Only trigger on significant threats -->
+    <sourceType>mapCondition</sourceType>
+    <targetGameConditionsWithProperties>
+        <li>pennedAnimalsSeekShelter</li>
+    </targetGameConditionsWithProperties>
 </Autonomy.InfoGiverDef>
 ```
 
 ## Tips
 
-- **Use `max` calculation** for emergency response priorities
-- **Set appropriate ranges** for proximity-based threats
-- **Weight threats by severity** - raids should outweigh minor hazards
-- **Combine multiple threat types** for comprehensive awareness
-- **Use thresholds** to avoid overreacting to minor threats
-- **Consider environmental vs combat threats** separately
-- **Scale responses** based on colony defensive capabilities
-- **Monitor fire threats** closely as they spread rapidly
+- **Use `targetValue`** for continuous numeric data (temperature, multipliers, rates)
+- **Use `targetGameConditions`** when checking for specific named conditions
+- **Use `targetGameConditionsWithProperties`** for flexible detection of condition characteristics
+- **Mark as `isUrgent`** for conditions that require immediate response (toxic fallout, flashstorms)
+- **Return values:**
+  - `targetValue`: Returns the actual property value
+  - `targetGameConditions`: Returns count of active matching conditions (0, 1, 2, etc.)
+  - `targetGameConditionsWithProperties`: Returns count of matching conditions
+
+## Migration from Weather SourceType
+
+The old `weather` sourceType is deprecated. Migrate to `mapCondition` with `targetValue`:
+
+**Old (Deprecated):**
+```xml
+<sourceType>weather</sourceType>
+<weatherProperty>moveSpeedMultiplier</weatherProperty>
+```
+
+**New:**
+```xml
+<sourceType>mapCondition</sourceType>
+<targetValue>CurMoveSpeedMultiplier</targetValue>
+```
 
 ---
 
-**Next:** [Weather InfoGivers](InfoGiver-Weather) | **Back to:** [InfoGivers Overview](InfoGivers)
+**Next:** [Gene InfoGivers](InfoGiver-Gene) | **Back to:** [InfoGivers Overview](InfoGivers)
