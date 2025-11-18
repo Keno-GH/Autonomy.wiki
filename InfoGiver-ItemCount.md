@@ -18,8 +18,16 @@ The **ItemCount** source type counts items and resources in your colony, making 
     </targetItems>
     
     <filters>
-        <stockpileOnly>true</stockpileOnly>
-        <excludeForbidden>true</excludeForbidden>
+        <includeThingFilters>
+            <li>
+                <li>Stockpile</li>
+            </li>
+        </includeThingFilters>
+        <excludeThingFilters>
+            <li>
+                <li>Forbidden</li>
+            </li>
+        </excludeThingFilters>
     </filters>
 </Autonomy.InfoGiverDef>
 ```
@@ -61,6 +69,8 @@ Use ThingCategoryDefs for better mod compatibility:
 </targetCategories>
 ```
 
+> You can now reference high-level categories (even `Root`) and the system will automatically include every descendant ThingDef.
+
 **Prefer categories** They often are more mod compatible
 
 ## Common Categories
@@ -77,13 +87,47 @@ Use ThingCategoryDefs for better mod compatibility:
 You can find all categories in the `Debug logging menu` in RimWorld, under `Def Names` > `ThingCategoryDef`, or in the folders of mods and base game data.
 
 ## Filters (Optional)
-Apply filters to refine what gets counted:
+Describe item filters with include/exclude groups instead of scattered bools.
+
 ```xml
 <filters>
-    <stockpileOnly>true</stockpileOnly>        <!-- Only count items in stockpiles -->
-    <excludeForbidden>true</excludeForbidden>  <!-- Don't count forbidden items -->
+    <includeThingFilters>
+        <li>
+            <li>Stockpile</li>
+            <li>Unforbidden</li>
+        </li>
+        <li>
+            <li>Outside</li>
+            <li>Deteriorable</li>
+        </li>
+    </includeThingFilters>
+    <excludeThingFilters>
+        <li>
+            <li>InContainer</li>
+        </li>
+    </excludeThingFilters>
 </filters>
 ```
+
+- Each inner `<li>` is an **AND group**. If an item matches any include group it stays; if it matches any exclude group it is removed.
+- Groups can target the same item pool differently (e.g., indoor vs outdoor stacks) without copying entire InfoGivers.
+- Tags are case-insensitive. Supported tags today:
+
+| Tag | Description |
+|-----|-------------|
+| `Stockpile` | Item sits in a player stockpile zone |
+| `HomeArea` | Item lies inside the home area |
+| `NotHomeArea` | Item lies outside the home area |
+| `Outside` | Item is outdoors or in an outdoor room |
+| `Inside` | Item is indoors (roofed room) |
+| `Deteriorable` | Item can deteriorate due to weather |
+| `NonDeteriorable` | Item does not deteriorate |
+| `Forbidden` | Item is forbidden to the colony |
+| `Unforbidden` | Item is allowed |
+| `InContainer` | Item is inside a container, shelf, or storage building |
+| `NotInContainer` | Item is on the map and not stored |
+
+> Legacy bools such as `<stockpileOnly>` or `<excludeForbidden>` are still parsed for backwards compatibility **only when no filter groups are defined**.
 
 ## Dynamic Target Amount (Optional)
 Scale the count based on colony size:
@@ -113,8 +157,12 @@ Scale the count based on colony size:
     </targetItems>
     
     <filters>
-        <stockpileOnly>true</stockpileOnly>
-        <excludeForbidden>true</excludeForbidden>
+        <includeThingFilters>
+            <li>
+                <li>Stockpile</li>
+                <li>Unforbidden</li>
+            </li>
+        </includeThingFilters>
     </filters>
 </Autonomy.InfoGiverDef>
 ```
@@ -134,8 +182,12 @@ Scale the count based on colony size:
     </targetCategories>
     
     <filters>
-        <stockpileOnly>true</stockpileOnly>
-        <excludeForbidden>true</excludeForbidden>
+        <includeThingFilters>
+            <li>
+                <li>Stockpile</li>
+                <li>Unforbidden</li>
+            </li>
+        </includeThingFilters>
     </filters>
     
     <!-- Dynamic scaling: 10 meals per colonist -->
@@ -151,7 +203,9 @@ Scale the count based on colony size:
 ## Tips
 
 - **Use categories over specific items** for better mod compatibility
-- **Enable `stockpileOnly`** to ignore items lying on the ground
+- **Tag groups with `Stockpile` + `Unforbidden`** to focus on usable resources
+- **Combine `Outside` + `Deteriorable`** to watch for weather-exposed resources
+- **Exclude `InContainer`** when you only care about items actually sitting on the map
 - **Use dynamic target amounts** to scale with colony growth
 - **Return as percentage** when comparing against target amounts
 
