@@ -38,6 +38,27 @@ Specify the sourceType as `pawnNeed` and choose appropriate calculation method.
 <calculation>avg</calculation>  <!-- avg, min, max, sum work well -->
 ```
 
+## Target Need Values
+By default, InfoGivers return the need's current level (`curLevel`), but you can override that by specifying `targetNeedValue` to grab another property from the `Need` instance.
+
+Common options include:
+
+| Value | Description |
+|-------|-------------|
+| `curLevel` / `currentLevel` | Current normalized need level (0.0 to 1.0). This is the default. |
+| `curLevelPercentage` | Same as `curLevel` but scaled to 0-100. |
+| `maxLevel` / `maxLevelPercentage` | The pawn's maximum need value. Useful for tracking artificially boosted needs. |
+| `rate` / `currentRate` | How fast the need is changing. Food, rest, and joy fall rates are converted to ticks-per-day; other needs fall back to `fallPerDay`. |
+
+You can also point to specific fields such as `FoodFallPerTick`, `RestFallPerTick`, or any other need-specific property exposed by the `Need` class. `InfoGiverManager` will log a warning if it cannot resolve the supplied value.
+
+```xml
+<targetNeed>Food</targetNeed>
+<targetNeedValue>FoodFallPerTick</targetNeedValue>
+```
+
+Use custom values when you need to react to how quickly a need is deteriorating (for example, making feeding priorities respond to starving colonists) rather than just their current level.
+
 ## Target Needs
 
 ### Core Needs

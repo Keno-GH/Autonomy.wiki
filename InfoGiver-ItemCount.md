@@ -127,8 +127,6 @@ Describe item filters with include/exclude groups instead of scattered bools.
 | `InContainer` | Item is inside a container, shelf, or storage building |
 | `NotInContainer` | Item is on the map and not stored |
 
-> Legacy bools such as `<stockpileOnly>` or `<excludeForbidden>` are still parsed for backwards compatibility **only when no filter groups are defined**.
-
 ## Dynamic Target Amount (Optional)
 Scale the count based on colony size:
 ```xml
